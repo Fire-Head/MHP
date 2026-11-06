@@ -89,7 +89,7 @@ The fix restores the original behaviour by porting the PS2 code back.
 
 # Crosshair Fix
 
-Due to differences between PC and connsole controls, the developers added a dot crosshair to the port, but unfortunately they left it enabled when the sniper rifle / Tranquiliser scope is active, resulting in two crosshairs being displayed simultaneously.
+Due to differences between PC and connsole controls, the developers added a dot crosshair to the port, but unfortunately they left it enabled when sniper/tranquiliser rifle scope is active, resulting in two crosshairs being displayed simultaneously.
 
 This fix resolves the issue by turning it off when the scope is active.
 
