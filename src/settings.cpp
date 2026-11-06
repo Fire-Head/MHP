@@ -26,7 +26,7 @@ void Settings::FillMenu()
 	DebugMenuAddVarBool32(MENUROOT, "__bL3", &bL3, NULL);
 	DebugMenuAddVarBool32(MENUROOT, "__bLFog", &bLFog, NULL);
 #endif
-
+	
 	DebugMenuAddVarBool32(MENUROOT, "YCbCr", &bScreenFilter, NULL);
 	DebugMenuAddVarBool32(MENUROOT, "PS2 Alpha Test", &bPS2AlphaTest, NULL);
 	DebugMenuAddVarBool32(MENUROOT, "New Renderer", &bNewRender, NULL);
@@ -36,9 +36,13 @@ void Settings::FillMenu()
 	DebugMenuAddVarBool32(MENUROOT, "Old Halos", &bOldHalosStyle, NULL);
 	DebugMenuAddVarBool32(MENUROOT, "UseableLight Fix", &bUseableLightFix, NULL);
 	DebugMenuAddVarBool32(MENUROOT, "Skin Fallback Fix", &bSkinFallbackFix, NULL);
-
-	DebugMenuAddVarBool32(MENUROOT"|MSAA", "MSAA", &bEnableMSAA, NULL);
-	DebugMenuAddVarBool32(MENUROOT"|MSAA", "RW MSAA Support", &bRwMSAASupport, NULL);
+	static const char *aRain[] = { "Vanilla", "New", "New x2" };
+	DebugMenuEntry *e = DebugMenuAddVar(MENUROOT, "Rain", &nRain, NULL, 1, 0, ARRAY_SIZE(aRain) - 1, aRain);
+	DebugMenuEntrySetWrap(e, true);
+	
+	DebugMenuAddInt32(MENUROOT"|Graphics", "nAnisotropy", &nAnisotropy, NULL, 1, 1, 16, NULL);
+	DebugMenuAddVarBool32(MENUROOT"|Graphics", "MSAA", &bEnableMSAA, NULL);
+	DebugMenuAddVarBool32(MENUROOT"|Graphics", "RW MSAA Support", &bRwMSAASupport, NULL);
 
 	DebugMenuAddCmd(MENUROOT, "Save Settings", SaveIni);
 	DebugMenuAddCmd(MENUROOT, "ReLoad Settings", LoadIni);
@@ -73,7 +77,8 @@ void Settings::FillMenu()
 void Settings::Reset()
 {
 	CIni ini;
-
+	
+	nAnisotropy=1;
 	nMSAA=1;
 	bEnableMSAA=1;
 	bRwMSAASupport=1;
@@ -91,6 +96,7 @@ void Settings::Reset()
 	bPS2CameraFX=1;
 	bCrosshairFix=1;
 	bSkinFallbackFix=1;
+	nRain=0;
 	bLockAtVSync=0;
 	bHide16bitResolution=1;
 	nWindowPositionX=INT_MAX;
@@ -137,7 +143,7 @@ void Settings::Load()
 	CIni ini;
 
 #define CURSECTION "Main"
-	bScreenFilter				= ini.Get(CURSECTION, "bYCbCrColorFilter", bScreenFilter);
+	bScreenFilter				= ini.Get(CURSECTION, "bYCbCrColourFilter", bScreenFilter);
 	bPS2AlphaTest				= ini.Get(CURSECTION, "bPS2AlphaTest", bPS2AlphaTest);
 	bNewRender					= ini.Get(CURSECTION, "bNewRenderer", bNewRender);
 	bMatFxEnv					= ini.Get(CURSECTION, "bPS2MatFXEnv", bMatFxEnv);
@@ -153,6 +159,7 @@ void Settings::Load()
 #define CURSECTION "Misc"
 	bCrosshairFix				= ini.Get(CURSECTION, "bCrosshairFix", bCrosshairFix);
 	bSkinFallbackFix			= ini.Get(CURSECTION, "bSkinFallbackFix", bSkinFallbackFix);
+	nRain						= ini.Get(CURSECTION, "nRain", nRain);
 #undef CURSECTION
 
 #define CURSECTION "Display"
@@ -167,9 +174,10 @@ void Settings::Load()
 	nBorderlessWindowedHeight	= ini.Get(CURSECTION, "nBorderlessWindowedHeight", nBorderlessWindowedHeight);
 #undef CURSECTION
 
-#define CURSECTION "MSAA"
+#define CURSECTION "Graphics"
 	bRwMSAASupport				= ini.Get(CURSECTION, "bRwMSAASupport", bRwMSAASupport);
 	nMSAA						= ini.Get(CURSECTION, "nMSAA", nMSAA);
+	nAnisotropy					= ini.Get(CURSECTION, "nAnisotropy", nAnisotropy);
 #undef CURSECTION
 }
 
@@ -178,7 +186,7 @@ void Settings::Save()
 	CIni ini;
 
 #define CURSECTION "Main"
-	ini.Set(CURSECTION, "bYCbCrColorFilter", bScreenFilter);
+	ini.Set(CURSECTION, "bYCbCrColourFilter", bScreenFilter);
 	ini.Set(CURSECTION, "bPS2AlphaTest", bPS2AlphaTest);
 	ini.Set(CURSECTION, "bNewRenderer", bNewRender);
 	ini.Set(CURSECTION, "bPS2MatFXEnv", bMatFxEnv);
@@ -197,6 +205,7 @@ void Settings::Save()
 #define CURSECTION "Misc"
 	ini.Set(CURSECTION, "bCrosshairFix", bCrosshairFix);
 	ini.Set(CURSECTION, "bSkinFallbackFix", bSkinFallbackFix);
+	ini.Set(CURSECTION, "nRain", nRain);
 #undef CURSECTION
 	
 #define CURSECTION "Display"
@@ -211,8 +220,9 @@ void Settings::Save()
 	ini.Set(CURSECTION, "nBorderlessWindowedHeight", nBorderlessWindowedHeight != INT_MAX ? ini.ToA(nBorderlessWindowedHeight) : "");
 #undef CURSECTION
 
-#define CURSECTION "MSAA"
+#define CURSECTION "Graphics"
 	ini.Set(CURSECTION, "bRwMSAASupport", bRwMSAASupport);
 	ini.Set(CURSECTION, "nMSAA", nMSAA);
+	ini.Set(CURSECTION, "nAnisotropy", nAnisotropy);
 #undef CURSECTION
 }

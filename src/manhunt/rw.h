@@ -48,6 +48,9 @@
 #define RwFseek  RWSRCGLOBAL(fileFuncs).rwfseek
 #define RwFtell  RWSRCGLOBAL(fileFuncs).rwftell
 
+#define CONSTTEXTUREGETANISOT(tex) \
+    (*((const RwUInt8*)(((const RwUInt8*)tex) + D3D8AnisotTextureOffset)))
+
 struct RxD3D8ResEntryHeader
 {
     RwUInt16    serialNumber;   /**< The mesh headers serial number */
@@ -308,6 +311,7 @@ extern _rwRasterConvData (&_rwRasterConvTable)[11];
 extern RwRaster *&_RwD3D8CurrentRasterTarget;
 extern RwIm2DVertex (&_RwD3D8QuadVerts)[4];
 extern RxD3D8VideoMemoryRaster *&VideoMemoryRasters;
+extern RwInt32 &D3D8AnisotTextureOffset;
 
 void _rwProcessorForceSinglePrecision(void);
 void   RwD3D8GetRenderState(RwUInt32 state, void *value);

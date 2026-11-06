@@ -49,6 +49,8 @@ _rwRasterConvData (&_rwRasterConvTable)[11] = *(_rwRasterConvData (*)[11])*(int 
 
 RwIm2DVertex (&_RwD3D8QuadVerts)[4] = *(RwIm2DVertex (*)[4])*(int *)(0x8276A8);
 
+RwInt32 &D3D8AnisotTextureOffset = *(RwInt32*)0x827698;
+
 NAK RwV3d *RwV3dTransformVectors(RwV3d * vectorsOut, const RwV3d * vectorsIn, RwInt32 numPoints, const RwMatrix * matrix) { EAXJMP(0x615700); }
 NAK RwReal RwV3dLength(const RwV3d * in) { EAXJMP(0x615430); }
 NAK void _rwProcessorForceSinglePrecision(void) { EAXJMP(0x66F432); }
@@ -175,7 +177,8 @@ NAK RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth) { EAXJM
 NAK RwBool RwImageDestroy(RwImage * image) { EAXJMP(0x62DD70); }
 NAK RwImage *RwImageAllocatePixels(RwImage * image) { EAXJMP(0x62DDD0); }
 NAK RwImage *RwImageSetFromRaster(RwImage *image, RwRaster *raster)  { EAXJMP(0x62F160); }
-								  
+NAK RwInt32 RwRasterGetNumLevels(RwRaster * raster)  { EAXJMP(0x63CE00); }
+
 RwBool
 RwD3D8SetVertexShaderConstant(RwUInt32 registerAddress,
                               const void *constantData,

@@ -104,6 +104,11 @@ inline CVector operator*(float left, const CVector &right)
 	return CVector(left * right.x, left * right.y, left * right.z);
 }
 
+inline CVector operator*(const CVector &left, const CVector &right)
+{
+	return CVector(left.x * right.x, left.y * right.y, left.z * right.z);
+}
+
 inline CVector operator/(const CVector &left, float right)
 {
 	return CVector(left.x / right, left.y / right, left.z / right);
@@ -172,10 +177,14 @@ class CRenderer
 {
 public:
 	static Immediate &ms_im;
-
+	
+	
 	static void SetIngameInfoRenderStates(long mode);
 	static void RenderStateSetBlend(int src, int dst);
+	static void PushRenderStateBlend();
+	static void PopRenderStateBlend();
 	static void PopRenderState();
+	static void PopRenderStateAll();
 	static void PushAndSetRenderState(RwRenderState state, void *value);
 	static void RenderStateAlphaSet();
 	static void RenderStateAlphaCombine_ONE();
@@ -185,6 +194,7 @@ public:
 	static void DrawQuad2d(float posx, float posy, float scalex, float scaley, long R, long G, long B, long A, RwRaster *raster);
 	static bool DrawQuad2dSetAll(float posx, float posy, float scalex, float scaley, float U1, float V1, float U2, float V2, float U3, float V3, float U4, float V4, long R1, long G1, long B1, long A1, long R2, long G2, long B2, long A2, long R3, long G3, long B3, long A3, long R4, long G4, long B4, long A4);
 	// PS2
+	static void RasterCacheAccess(const char *name, RwRaster *raster);
 	static void FlushTextures();
 	static void BlackBoxDraw(int alpha);
 };
@@ -193,6 +203,7 @@ class CGameTime
 {
 public:
 	static unsigned int& ms_currGameTime;
+	static unsigned int &ms_currFrame;
 };
 
 class CEntity
@@ -305,6 +316,15 @@ public:
 	static RwTexture *(&ms_damageTextures)[CCharacterDamageManager::NUM_TEXTURES];
 	static CScreen &ms_scrn;
 	static RwCamera* &ms_pCamera;
+	
+	struct TEXTURES
+	{
+char unk[0x1C4];
+		RwTexture *RainTexture;
+	};
+	
+	static TEXTURES &ms_tex;
+
 
 	static bool IsCameraFXActive();
 };
@@ -382,6 +402,39 @@ char unk1[0x14E];
 };
 
 extern CCamGlobals &gCameraGlobals;
+
+struct tRainStreak
+{
+	CVector position;
+	CVector direction;
+	unsigned int timer;
+};
+
+class CRenderBuffer
+{
+public:
+	enum
+	{		
+		INDEXSIZE = 288,
+		VERTEXSIZE = 72
+	};	
+	static int &IndicesStored;
+	static int &VerticesStored;
+	static RwImVertexIndex (&IndexList)[INDEXSIZE];
+	static RwIm3DVertex (&VertexBuffer)[VERTEXSIZE];
+		
+	static void RenderStuffInBuffer3D();
+};
+
+class CWeather
+{
+public:
+	static float &Rain;
+	
+	static void RenderRainStreaks();
+};
+
+void RenderOneRainStreak(const CVector &pos, const CVector &unused, int intensity, bool scale, float distance);
 
 RpAtomic* GetFirstAtomicCallback(RpAtomic *atm, void *data);
 RwTexDictionary *TexDictLoad(const char * path);

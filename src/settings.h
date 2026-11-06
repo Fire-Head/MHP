@@ -3,7 +3,8 @@
 
 class Settings
 {
-public:
+public:	
+	int nAnisotropy;
 	int nMSAA;
 	int bEnableMSAA;
 	int bRwMSAASupport;
@@ -21,6 +22,7 @@ public:
 	int bPS2CameraFX;
 	int bCrosshairFix;
 	int bSkinFallbackFix;
+	int nRain;
 
 	int bLockAtVSync;
 	int bHide16bitResolution;

@@ -4,6 +4,7 @@
 
 Immediate &CRenderer::ms_im = *(Immediate*)0x7D35A4;
 unsigned int& CGameTime::ms_currGameTime = *(unsigned int*)0x756270;
+unsigned int &CGameTime::ms_currFrame = *(unsigned int*)0x075628C;
 int &CScene::ms_stepMode = *(int*)0x715BA0;
 CPlayer* &CScene::ms_pPlayer = *(CPlayer**)0x715B9C;
 RwCamera* &CScene::ms_pCamera = *(RwCamera**)0x715B94;
@@ -18,11 +19,18 @@ int &CFrontend::ms_FXModeFade = *(int*)0x7CF294;
 RwTexture *(&CFrontend::ms_damageTextures)[CCharacterDamageManager::NUM_TEXTURES] = *(RwTexture *(*)[CCharacterDamageManager::NUM_TEXTURES])*(int *)(0x7D3838);
 CScreen &CFrontend::ms_scrn = *(CScreen*)0x7D3440;
 RwCamera* &CFrontend::ms_pCamera = *(RwCamera**)0x7CF078;
+CFrontend::TEXTURES &CFrontend::ms_tex = *(CFrontend::TEXTURES*)0x7D366C;
+
 CFrontendMenu::menuMouse &CFrontendMenu::Mouse = *(CFrontendMenu::menuMouse*)0x7C8F70;
 CFrontendMenu::dialogBox &CFrontendMenu::ms_dBox = *(CFrontendMenu::dialogBox*)0x7C8758;
 int &CFrontendMenu::m_menuCurrent = *(int*)0x7C86F8;
 int &CGameInfo::m_gameInfo  = *(int*)0x7C9974;
 CCamGlobals &gCameraGlobals = *(CCamGlobals*)0x7A0FAC;
+int &CRenderBuffer::IndicesStored = *(int*)0x7C3940;
+int &CRenderBuffer::VerticesStored = *(int*)0x7C3944;
+RwImVertexIndex (&CRenderBuffer::IndexList)[CRenderBuffer::INDEXSIZE] = *(RwImVertexIndex (*)[CRenderBuffer::INDEXSIZE])*(int *)(0x7C3948);
+RwIm3DVertex (&CRenderBuffer::VertexBuffer)[CRenderBuffer::VERTEXSIZE] = *(RwIm3DVertex (*)[CRenderBuffer::VERTEXSIZE])*(int *)(0x7C3B88);
+float &CWeather::Rain = *(float*)0x7B3254;
 
 void CRenderer::SetIngameInfoRenderStates(long mode)
 {
@@ -34,9 +42,24 @@ void CRenderer::RenderStateSetBlend(int src, int dst)
 	((void (__cdecl *)(int, int))0x5F5C90)(src, dst);
 }
 
+void CRenderer::PushRenderStateBlend()
+{
+	((void (__cdecl *)())0x5F5CF0)();
+}
+
+void CRenderer::PopRenderStateBlend()
+{
+	((void (__cdecl *)())0x5F5D30)();
+}
+
 void CRenderer::PopRenderState()
 {
 	((void (__cdecl *)())0x5F5DE0)();
+}
+
+void CRenderer::PopRenderStateAll()
+{
+	((void (__cdecl *)())0x5F5E10)();
 }
 
 void CRenderer::PushAndSetRenderState(RwRenderState state, void *value)
@@ -79,6 +102,11 @@ bool CRenderer::DrawQuad2dSetAll(float posx, float posy, float scalex, float sca
 	return ((bool (__cdecl *)(float, float, float, float, float, float, float, float, float, float, float, float, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long, long))0x5F8D20)(posx, posy, scalex, scaley, U1, V1, U2, V2, U3, V3, U4, V4, R1, G1, B1, A1, R2, G2, B2, A2, R3, G3, B3, A3, R4, G4, B4, A4);
 }
 
+void CRenderer::RasterCacheAccess(const char *name, RwRaster *raster)
+{
+	((void (__cdecl *)(const char *, RwRaster *))0x5F59E0)(name, raster);
+}
+
 void CRenderer::FlushTextures()
 {
 	;
@@ -111,6 +139,21 @@ void CUseable::RenderLit()
 bool CFrontend::IsCameraFXActive()
 {
 	return ((bool (__cdecl *)())0x5EA2C0)();
+}
+
+void CRenderBuffer::RenderStuffInBuffer3D()
+{
+	((void (__cdecl *)())0x5C7930)();
+}
+
+void CWeather::RenderRainStreaks()
+{
+	((void (__cdecl *)())0x5B1460)();
+}
+
+void RenderOneRainStreak(const CVector &pos, const CVector &unused, int intensity, bool scale, float distance)
+{
+	((void (__cdecl *)(const CVector &, const CVector &, int, char, float))0x5B0E60)(pos, unused, intensity, scale, distance);
 }
 
 NAK RpAtomic* GetFirstAtomicCallback(RpAtomic *atm, void *data) { EAXJMP(0x435880); }

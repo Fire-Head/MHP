@@ -538,8 +538,8 @@ void patch_D3D8SetPresentParameters()
 {
 	if ( Settings::GetInstance()->bLockAtVSync )
 		Present.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_ONE;
-
-	Present.EnableAutoDepthStencil = TRUE;
+	else
+		Present.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 }
 
 void __cdecl patch_MouseDraw(float posx, float posy, float scalex, float scaley, long R, long G, long B, long A, RwRaster *raster)

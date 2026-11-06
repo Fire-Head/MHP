@@ -142,6 +142,121 @@ loc_45F2E4:
 	}
 }
 
+void RenderRainStreaks()
+{
+	if ( Settings::GetInstance()->nRain == 0 )
+	{
+		CWeather::RenderRainStreaks();
+		return;
+	}
+	
+	const float STREAK_LIFETIME  = 4.0f; // GTA 3
+	const float STREAK_INTEROLATION_TIME = 0.3f; // GTA 3
+
+	const int NUM_RAIN_STREAKS = 50; // GTA 3 PS2
+	
+	static tRainStreak Streaks[NUM_RAIN_STREAKS*2];
+	
+	int base_intensity = int(CWeather::Rain * 255.0f);
+	
+	CVector pos = CVector(0,0,0);
+	CVector vCameraPos = CVector(0,0,0);
+	CVector dir = CVector(0,0,0);
+	CVector vCameraAt = CVector(0,0,0);
+	
+	bool bRS = false;
+		
+	if ( base_intensity == 0 )
+		return;
+	
+	vCameraPos = (CVector &)RwFrameGetMatrix(RwCameraGetFrame(CScene::ms_pCamera))->pos;
+	vCameraAt = (CVector &)RwFrameGetMatrix(RwCameraGetFrame(CScene::ms_pCamera))->at;
+	
+	CRenderBuffer::IndicesStored = 0;
+	CRenderBuffer::VerticesStored = 0;
+	
+	//int intensity = int(base_intensity * 0.75f); // MH
+	float intensity = (base_intensity * 0.5f); // GTA 3
+	
+	int num = NUM_RAIN_STREAKS;
+	if ( Settings::GetInstance()->nRain == 2 ) //2x rain streeks
+		num *= 2;
+	
+	for ( int i = 0; i < num; i++ )
+	{
+		if ( Streaks[i].timer )
+		{
+			float secondsElapsed = (CGameTime::ms_currGameTime - Streaks[i].timer) / 1024.0f;
+			
+			if ( secondsElapsed > STREAK_LIFETIME )
+				Streaks[i].timer = 0;
+			else
+			{
+				if ( !bRS )
+				{
+					bRS = true;
+					CRenderer::PushRenderStateBlend();
+					CRenderer::RenderStateSetBlend(rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
+					CRenderer::PushAndSetRenderState(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+					CRenderer::PushAndSetRenderState(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+					CRenderer::PushAndSetRenderState(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+					
+					RwRaster *rainRaster = RwTextureGetRaster(CFrontend::ms_tex.RainTexture);
+					CRenderer::RasterCacheAccess("Rain", rainRaster);
+					RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rainRaster);
+				}
+				
+				int streak_intensity;
+				if ( secondsElapsed < STREAK_INTEROLATION_TIME )
+					streak_intensity = intensity * secondsElapsed / STREAK_INTEROLATION_TIME;
+				else if ( secondsElapsed > (STREAK_LIFETIME - STREAK_INTEROLATION_TIME) )
+					streak_intensity = (STREAK_LIFETIME - secondsElapsed) * intensity / STREAK_INTEROLATION_TIME;
+				else
+					streak_intensity = intensity;
+				
+				dir = Streaks[i].direction;
+				dir.Normalise();
+				
+				pos = Streaks[i].position + Streaks[i].direction * secondsElapsed;
+				
+				float dist = (pos - vCameraPos).Magnitude();
+				
+				
+				if( CRenderBuffer::IndicesStored + 12 >= CRenderBuffer::INDEXSIZE)
+					CRenderBuffer::RenderStuffInBuffer3D();
+				if( CRenderBuffer::VerticesStored + 5 >= CRenderBuffer::VERTEXSIZE)
+					CRenderBuffer::RenderStuffInBuffer3D();
+				
+				RenderOneRainStreak(pos, dir, streak_intensity, false, dist);
+			}
+		}
+		else if ( (CGameTime::ms_currFrame&1)==0 && (RpRandom() & 0xF00) == 0 ) // GTA 3
+		{
+			Streaks[i].direction.x = 4.0f;
+			Streaks[i].direction.y = -4.0f;
+			Streaks[i].direction.z = 4.0f;
+			
+			Streaks[i].position.x = 6.0f * vCameraAt.x + vCameraPos.x + -1.8f * Streaks[i].direction.x;
+			Streaks[i].position.y = 6.0f * vCameraAt.y + vCameraPos.y + 8.0f;
+			Streaks[i].position.z = 6.0f * vCameraAt.z + vCameraPos.z + -1.8f * Streaks[i].direction.z;
+			
+			Streaks[i].position.x += float(int(RpRandom() & 255) - 128) * 0.08f;
+			Streaks[i].position.z += float(int(RpRandom() & 255) - 128) * 0.08f;
+			
+			Streaks[i].timer = CGameTime::ms_currGameTime;
+		}
+	}
+		
+	if ( CRenderBuffer::IndicesStored != 0 )
+		CRenderBuffer::RenderStuffInBuffer3D();
+	
+	if ( bRS )
+	{
+		CRenderer::PopRenderStateBlend();
+		CRenderer::PopRenderStateAll();
+	}
+}
+
 STARTPATCH
 	{
 		DBG("Misc\n");
@@ -178,5 +293,8 @@ STARTPATCH
 		// sniper rifle scope fix
 		if ( Settings::GetInstance()->bCrosshairFix )
 			CPatch::RedirectJump(0x45F2BA, patch_crosshair);
+
+		// new rain
+		CPatch::RedirectCall(0x476104, RenderRainStreaks);
 	}
 ENDPATCH
